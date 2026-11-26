@@ -1,0 +1,36 @@
+name: Vydat na Instagram
+on:
+  schedule:
+    - cron: '50 17 * * *' # 18:50 v zimě, 19:50 v létě (UTC); GitHub spouští s malým zpožděním, vydání kolem 19:00
+    - cron: '0 6 * * 1' # v pondělí ráno obnoví token
+  workflow_dispatch:
+    inputs:
+      zkouska:
+        description: Jen zkouška, nic nevydávat
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: vydavani
+jobs:
+  vydat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: github.event.schedule == '0 6 * * 1'
+        run: curl -sf "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${{ secrets.IG_TOKEN }}" -o /dev/null && echo 'Token obnoven'
+      - if: github.event.schedule != '0 6 * * 1'
+        run: node publish.mjs
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          RAW_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}
+          DRY_RUN: ${{ inputs.zkouska && '1' || '' }}
+      - if: always()
+        run: |
+          git config user.name "zapi-publisher"
+          git config user.email "actions@github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Stav vydávání" && git push)

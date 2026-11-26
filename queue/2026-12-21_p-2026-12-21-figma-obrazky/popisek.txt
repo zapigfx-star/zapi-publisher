@@ -1,0 +1,14 @@
+Figma od 18. listopadu umí z jednoho promptu vygenerovat víc obrázků, takže varianty k návrhu máš na plátně najednou.
+
+U jednoho modelu si vybereš dva, čtyři nebo šest obrázků, nebo pošleš stejný prompt až třem modelům a porovnáš je vedle sebe. Od 6. listopadu navíc v Select area stačí na objekt kliknout a Figma ho vybere sama, zatím jen v aplikaci pro macOS. V karuselu najdeš i odstranění pozadí a rozšíření obrázku.
+
+Generuješ obrázky přímo ve Figmě, nebo radši jinde?
+
+Dej mi follow, ať ti neutečou další novinky, a ulož si tenhle příspěvek, ať se k tomu můžeš vrátit.
+
+Zdroj: figma.com/release-notes a help.figma.com, 6. a 18. 11. 2026
+Foto: Figma
+
+Jestli chceš vědět více od Zapiho, nezapomeň mě sledovat @zapidesign.cz
+
+#grafika #zapidesign
