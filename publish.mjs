@@ -23,7 +23,7 @@ const ready = async id => {
 const today = new Date().toISOString().slice(0, 10);
 const dir = fs.existsSync('queue') ? fs.readdirSync('queue').sort().find(d => {
   const p = `queue/${d}`;
-  return fs.existsSync(`${p}/schvaleno.txt`) && !fs.existsSync(`${p}/vydavam.txt`) && d.slice(0, 10) <= today;
+  return fs.existsSync(`${p}/schvaleno.txt`) && !fs.existsSync(`${p}/vydavam.txt`) && d.slice(0, 10) === today;
 }) : null;
 if (!dir) { console.log('Nic schváleného k vydání.'); process.exit(0); }
 
