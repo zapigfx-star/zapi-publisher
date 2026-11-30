@@ -21,11 +21,12 @@ jobs:
         with:
           node-version: 22
       - if: github.event.schedule == '0 6 * * 1'
-        run: curl -sf "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${{ secrets.IG_TOKEN }}" -o /dev/null && echo 'Token obnoven'
+        run: echo "Token z Meta Business (system user) nevyprsi, neni co obnovovat."
       - if: github.event.schedule != '0 6 * * 1'
         run: node publish.mjs
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
           RAW_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}
           DRY_RUN: ${{ inputs.zkouska && '1' || '' }}
       - if: always()

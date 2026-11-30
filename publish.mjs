@@ -1,7 +1,18 @@
 // Vydá nejstarší schválený příspěvek z queue/<slozka>/ (01.jpg ..., popisek.txt, schvaleno.txt) na Instagram.
 // Bez schvaleno.txt se nevydá nic. DRY_RUN=1 nic neodešle. Token je jen v GitHub Secrets (IG_TOKEN).
 import fs from 'node:fs';
-const { IG_TOKEN, RAW_BASE, DRY_RUN } = process.env, API = 'https://graph.instagram.com/v23.0';
+const { IG_TOKEN, IG_USER_ID, RAW_BASE, DRY_RUN } = process.env;
+// Token z Facebook prihlaseni (EAA...) jde pres graph.facebook.com, token z Instagram prihlaseni (IGAA...) pres graph.instagram.com.
+const FB = String(IG_TOKEN || '').startsWith('EAA'), API = FB ? 'https://graph.facebook.com/v23.0' : 'https://graph.instagram.com/v23.0';
+async function igUser() {
+  if (IG_USER_ID) return IG_USER_ID;
+  if (!FB) return (await call('me', { fields: 'user_id' })).user_id;
+  const { data = [] } = await call('me/accounts', { fields: 'instagram_business_account{id,username}' });
+  const a = data.map(p => p.instagram_business_account).filter(Boolean);
+  const z = a.find(x => x.username === 'zapidesign.cz') || a[0];
+  if (!z) throw Error('Token nevidi zadny instagramovy ucet. Pridej IG_USER_ID do Secrets.');
+  console.log('Ucet:', z.username); return z.id;
+}
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const call = async (path, params = {}, method = 'GET') => {
   const q = new URLSearchParams({ ...params, access_token: IG_TOKEN });
@@ -25,7 +36,7 @@ const dir = fs.existsSync('queue') ? fs.readdirSync('queue').sort().find(d => {
   const p = `queue/${d}`;
   return fs.existsSync(`${p}/schvaleno.txt`) && !fs.existsSync(`${p}/vydavam.txt`) && d.slice(0, 10) === today;
 }) : null;
-if (!dir) { console.log('Nic schváleného k vydání.'); process.exit(0); }
+if (!dir) { if (DRY_RUN && IG_TOKEN) console.log('ZKOUŠKA tokenu, ucet', await igUser()); console.log('Nic schváleného k vydání na dnešek.'); process.exit(0); }
 
 const p = `queue/${dir}`, cap = fs.readFileSync(`${p}/popisek.txt`, 'utf8').trim();
 const imgs = fs.readdirSync(p).filter(f => f.endsWith('.jpg')).sort();
@@ -36,7 +47,7 @@ if (DRY_RUN) { console.log('ZKOUŠKA', dir, urls, '\n' + cap); process.exit(0); 
 
 // Značka předem: kdyby běh spadl uprostřed, příspěvek se nevydá dvakrát.
 fs.writeFileSync(`${p}/vydavam.txt`, new Date().toISOString());
-const me = (await call('me', { fields: 'user_id,username' }));
+const me = { user_id: await igUser() };
 let creation;
 if (urls.length === 1) creation = (await call(`${me.user_id}/media`, { image_url: urls[0], caption: cap }, 'POST')).id;
 else {
