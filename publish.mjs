@@ -6,8 +6,11 @@ const IG_TOKEN = String(process.env.IG_TOKEN || '').replace(/^\s*(bearer\s+)?["'
 if (DRY_RUN) console.log('Token: delka', IG_TOKEN.length, 'zacina', IG_TOKEN.slice(0, 3) || '(prazdny)');
 // Token z Facebook prihlaseni (EAA...) jde pres graph.facebook.com, token z Instagram prihlaseni (IGAA...) pres graph.instagram.com.
 const FB = String(IG_TOKEN || '').startsWith('EAA'), API = FB ? 'https://graph.facebook.com/v23.0' : 'https://graph.instagram.com/v23.0';
+const ZAPI_IG = '17841403648545607'; // @zapidesign.cz, ID z Meta for Developers
 async function igUser() {
-  if (IG_USER_ID) return IG_USER_ID;
+  const id = IG_USER_ID || ZAPI_IG;
+  try { const u = await call(id, { fields: 'id,username' }); console.log('Ucet:', u.username, u.id); return u.id; }
+  catch (e) { console.log('Primy pristup k uctu', id, 'nejde:', e.message); }
   if (!FB) return (await call('me', { fields: 'user_id' })).user_id;
   const tryGet = async (path, fields, pick) => { try { const r = await call(path, { fields }); const a = pick(r).filter(Boolean); if (DRY_RUN) console.log('Hledani', path, '->', a.map(x => x.username || x.id).join(', ') || 'nic'); return a; } catch (e) { if (DRY_RUN) console.log('Hledani', path, '-> chyba:', e.message); return []; } };
   const all = [
