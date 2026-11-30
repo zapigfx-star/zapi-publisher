@@ -43,7 +43,7 @@ const imgs = fs.readdirSync(p).filter(f => f.endsWith('.jpg')).sort();
 if (!imgs.length || imgs.length > 20) throw Error(`${dir}: ${imgs.length} obrázků, povoleno 1 až 20`);
 if (cap.length > 2200) throw Error(`${dir}: popisek má ${cap.length} znaků, limit je 2200`);
 const urls = imgs.map(f => `${RAW_BASE}/${p}/${encodeURIComponent(f)}`);
-if (DRY_RUN) { console.log('ZKOUŠKA', dir, urls, '\n' + cap); process.exit(0); }
+if (DRY_RUN) { console.log('ZKOUŠKA', dir, 'ucet', await igUser(), urls, '\n' + cap); process.exit(0); }
 
 // Značka předem: kdyby běh spadl uprostřed, příspěvek se nevydá dvakrát.
 fs.writeFileSync(`${p}/vydavam.txt`, new Date().toISOString());
