@@ -1,7 +1,9 @@
 // Vydá nejstarší schválený příspěvek z queue/<slozka>/ (01.jpg ..., popisek.txt, schvaleno.txt) na Instagram.
 // Bez schvaleno.txt se nevydá nic. DRY_RUN=1 nic neodešle. Token je jen v GitHub Secrets (IG_TOKEN).
 import fs from 'node:fs';
-const { IG_TOKEN, IG_USER_ID, RAW_BASE, DRY_RUN } = process.env;
+const { IG_USER_ID, RAW_BASE, DRY_RUN } = process.env;
+const IG_TOKEN = String(process.env.IG_TOKEN || '').replace(/^\s*(bearer\s+)?["']?|["']?\s*$/gi, '').replace(/\s+/g, '');
+if (DRY_RUN) console.log('Token: delka', IG_TOKEN.length, 'zacina', IG_TOKEN.slice(0, 3) || '(prazdny)');
 // Token z Facebook prihlaseni (EAA...) jde pres graph.facebook.com, token z Instagram prihlaseni (IGAA...) pres graph.instagram.com.
 const FB = String(IG_TOKEN || '').startsWith('EAA'), API = FB ? 'https://graph.facebook.com/v23.0' : 'https://graph.instagram.com/v23.0';
 async function igUser() {
