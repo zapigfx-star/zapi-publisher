@@ -9,11 +9,15 @@ const FB = String(IG_TOKEN || '').startsWith('EAA'), API = FB ? 'https://graph.f
 async function igUser() {
   if (IG_USER_ID) return IG_USER_ID;
   if (!FB) return (await call('me', { fields: 'user_id' })).user_id;
-  const { data = [] } = await call('me/accounts', { fields: 'instagram_business_account{id,username}' });
-  const a = data.map(p => p.instagram_business_account).filter(Boolean);
-  const z = a.find(x => x.username === 'zapidesign.cz') || a[0];
+  const tryGet = async (path, fields, pick) => { try { const r = await call(path, { fields }); const a = pick(r).filter(Boolean); if (DRY_RUN) console.log('Hledani', path, '->', a.map(x => x.username || x.id).join(', ') || 'nic'); return a; } catch (e) { if (DRY_RUN) console.log('Hledani', path, '-> chyba:', e.message); return []; } };
+  const all = [
+    ...await tryGet('me/accounts', 'instagram_business_account{id,username}', r => (r.data || []).map(p => p.instagram_business_account)),
+    ...await tryGet('me/instagram_accounts', 'id,username', r => r.data || []),
+    ...await tryGet('me/businesses', 'owned_instagram_accounts{id,username},instagram_business_accounts{id,username}', r => (r.data || []).flatMap(b => [...(b.owned_instagram_accounts?.data || []), ...(b.instagram_business_accounts?.data || [])])),
+  ];
+  const z = all.find(x => x.username === 'zapidesign.cz') || all[0];
   if (!z) throw Error('Token nevidi zadny instagramovy ucet. Pridej IG_USER_ID do Secrets.');
-  console.log('Ucet:', z.username); return z.id;
+  console.log('Ucet:', z.username || '', z.id); return z.id;
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const call = async (path, params = {}, method = 'GET') => {
