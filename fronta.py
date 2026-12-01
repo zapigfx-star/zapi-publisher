@@ -31,7 +31,7 @@ for f in glob.glob(os.path.join(db,'*.json')):
     if doc in mam: shutil.rmtree(os.path.join('queue',mam[doc][0]),ignore_errors=True)
     os.makedirs(t)
     for i,p in enumerate(src,1): shutil.copy(p,os.path.join(t,'%02d.jpg'%i))
-    open(os.path.join(t,'popisek.txt'),'w',encoding='utf8').write(x.get('caption','').strip())
+    open(os.path.join(t,'popisek.txt'),'w',encoding='utf8').write(re.sub(r'^\s*COPY NA IG:\s*','',x.get('caption',''),flags=re.I).strip())
     open(os.path.join(t,'schvaleno.txt'),'w',encoding='utf8').write(f"{x.get('title','')}\nschvaleno v planu, verze {d.get('version')}\n")
 for n in os.listdir('queue'):
     if n not in chci and not os.path.exists(os.path.join('queue',n,'vydavam.txt')): shutil.rmtree(os.path.join('queue',n))
