@@ -1,0 +1,14 @@
+V Premiere 27.0 přibyl Color Mode, samostatná pracovní plocha na barvy, ve které končí panel Lumetri.
+
+Najdeš ho v záložce Color hned vedle Edit. Úpravy v něm dáš na jeden klip, na skupinu podobných záběrů nebo na celou sekvenci a k tomu máš desítky hotových stylů včetně filmových emulací. Starší projekty s efektem Lumetri Color se otevřou tak, jak byly, a efekt zůstává i v nabídce efektů.
+
+Děláš color grading v Premiere, nebo v jiném programu?
+
+Dej mi follow, ať ti neutečou další novinky, a ulož si tenhle příspěvek, ať se k tomu můžeš vrátit.
+
+Zdroj: adobe.com, helpx.adobe.com a komunita Adobe, 10. 11. 2026
+Foto: Adobe
+
+Jestli chceš vědět více od Zapiho, nezapomeň mě sledovat @zapidesign.cz
+
+#grafika #zapidesign

@@ -1,0 +1,14 @@
+Figma Motion dostal 10. listopadu fyzikální pružiny a náhledy stylů animací, takže pohyb v animovaných grafikách doladíš přesněji.
+
+U pružiny nastavíš tuhost a tlumení, pro iOS a web i hmotnost, a délka animace se podle nich dopočítá sama. Hotovou pružinu nebo křivku si uložíš jako proměnnou a před exportem si přehraješ, jak bude animace vypadat jako Lottie. Motion je zatím v otevřené betě, takže se funkce ještě můžou měnit.
+
+Zkoušel jsi už v Motionu animovat nějakou grafiku?
+
+Dej mi follow, ať ti neutečou další novinky, a ulož si tenhle příspěvek, ať se k tomu můžeš vrátit.
+
+Zdroj: figma.com/release-notes a help.figma.com, 10. 11. 2026
+Foto: Figma
+
+Jestli chceš vědět více od Zapiho, nezapomeň mě sledovat @zapidesign.cz
+
+#grafika #zapidesign

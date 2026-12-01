@@ -1,0 +1,14 @@
+InDesign dostal několik novinek a pro grafika je z nich nejzajímavější vylepšený Flex Layout, protože textové rámečky se v něm teď samy přizpůsobí délce textu.
+
+Do Flex Layoutu jde převést i hotový layout a InDesign při tom zachová původní rozložení, což se hodí třeba u programu zápasů, který přepisuješ každý týden. K tomu přibyl panel Check Document, který najde chybějící alternativní text, nejednotnou terminologii nebo gramatické chyby, a funkce Generate Text Variation s návrhy lepšího znění. Na počítačích s Windows ARM teď InDesign běží nativně.
+
+Děláš tiskoviny v InDesignu, nebo ve Photoshopu?
+
+Dej mi follow, ať ti neutečou další novinky, a ulož si tenhle příspěvek, ať se k tomu můžeš vrátit.
+
+Zdroj: community.adobe.com a adobe.com, 13. 11. 2026
+Foto: Adobe
+
+Jestli chceš vědět více od Zapiho, nezapomeň mě sledovat @zapidesign.cz
+
+#grafika #zapidesign
