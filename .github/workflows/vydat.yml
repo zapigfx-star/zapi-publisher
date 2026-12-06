@@ -1,8 +1,9 @@
 name: Vydat na Instagram
 on:
   schedule:
-    # Zaloha: GitHub planovac casto zpozduje i o hodiny. Hlavni spoustec je push vydat-ted.txt z Jiriho PC v 19:00.
-    # Skript sam hlida prazske datum a cas, takze se nic nevyda mimo den prispevku.
+    # Hlavni spoustec: beh odpoledne (GitHub planovac zpozduje, proto vic pokusu), ktery pocka do 19:00 prazskeho casu a vyda.
+    # Zaloha: kazdych 20 minut vecer. Skript sam hlida prazske datum a cas, takze se nic nevyda mimo den prispevku.
+    - cron: '7 12,13,14,15,16 * * *'
     - cron: '*/20 17-22 * * *'
   push:
     paths: ['vydat-ted.txt'] # vydání hned: zapiš čas do vydat-ted.txt a pushni
@@ -18,11 +19,21 @@ concurrency: vydavani
 jobs:
   vydat:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Pockat na cas vydani
+        if: github.event_name == 'schedule'
+        run: |
+          d=$(TZ=Europe/Prague date +%F)
+          f=$(ls -d queue/${d}_* 2>/dev/null | head -1)
+          [ -n "$f" ] || { echo "Dnes nic ve fronte."; exit 0; }
+          cas=$(cat "$f/cas.txt" 2>/dev/null || echo 19:00)
+          t=$(( $(TZ=Europe/Prague date -d "$d $cas" +%s) - $(date +%s) ))
+          if [ $t -gt 0 ] && [ $t -lt 19800 ]; then echo "Cekam $t s do $cas"; sleep $t; fi
       - name: Nejnovejsi stav fronty
         run: git fetch -q origin main && git reset -q --hard origin/main
       - run: RAW_BASE="https://raw.githubusercontent.com/${{ github.repository }}/$(git rev-parse HEAD)" node publish.mjs
