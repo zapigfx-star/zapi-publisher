@@ -1,8 +1,9 @@
 name: Vydat na Instagram
 on:
   schedule:
-    - cron: '50 17 * * *' # 18:50 v zimě, 19:50 v létě (UTC); GitHub spouští s malým zpožděním, vydání kolem 19:00
-    - cron: '0 6 * * 1' # v pondělí ráno obnoví token
+    # Zaloha: GitHub planovac casto zpozduje i o hodiny. Hlavni spoustec je push vydat-ted.txt z Jiriho PC v 19:00.
+    # Skript sam hlida prazske datum a cas, takze se nic nevyda mimo den prispevku.
+    - cron: '*/20 17-22 * * *'
   push:
     paths: ['vydat-ted.txt'] # vydání hned: zapiš čas do vydat-ted.txt a pushni
   workflow_dispatch:
@@ -22,18 +23,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - if: github.event.schedule == '0 6 * * 1'
-        run: echo "Token z Meta Business (system user) nevyprsi, neni co obnovovat."
-      - if: github.event.schedule != '0 6 * * 1'
-        run: node publish.mjs
+      - name: Nejnovejsi stav fronty
+        run: git fetch -q origin main && git reset -q --hard origin/main
+      - run: RAW_BASE="https://raw.githubusercontent.com/${{ github.repository }}/$(git rev-parse HEAD)" node publish.mjs
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          RAW_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}
           DRY_RUN: ${{ inputs.zkouska && '1' || '' }}
+          FORCE: ${{ github.event_name == 'push' && '1' || '' }}
       - if: always()
         run: |
           git config user.name "zapi-publisher"
           git config user.email "actions@github.com"
           git add -A
-          git diff --cached --quiet || (git commit -m "Stav vydávání" && git push)
+          git diff --cached --quiet || (git commit -m "Stav vydávání" && git pull -q --rebase && git push)

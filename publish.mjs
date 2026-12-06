@@ -40,12 +40,18 @@ const ready = async id => {
   throw Error(`kontejner ${id}: nestihl se připravit`);
 };
 
-const today = new Date().toISOString().slice(0, 10);
+// Datum a cas v Praze. Prispevek vyjde v den sveho data od casu v cas.txt (vychozi 19:00) do pulnoci.
+// Pozdeji uz se nevyda sam: propadly prispevek musi Jiri preplanovat. FORCE=1 (push vydat-ted.txt) vydava hned.
+const praha = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+const today = praha.slice(0, 10), now = praha.slice(11, 16);
+console.log('Praha:', today, now);
 const dir = fs.existsSync('queue') ? fs.readdirSync('queue').sort().find(d => {
   const p = `queue/${d}`;
-  return fs.existsSync(`${p}/schvaleno.txt`) && !fs.existsSync(`${p}/vydavam.txt`) && d.slice(0, 10) === today;
+  if (!fs.existsSync(`${p}/schvaleno.txt`) || fs.existsSync(`${p}/vydavam.txt`) || d.slice(0, 10) !== today) return false;
+  const cas = fs.existsSync(`${p}/cas.txt`) ? fs.readFileSync(`${p}/cas.txt`, 'utf8').trim() : '19:00';
+  return process.env.FORCE || now >= cas;
 }) : null;
-if (!dir) { if (DRY_RUN && IG_TOKEN) console.log('ZKOUŠKA tokenu, ucet', await igUser()); console.log('Nic schváleného k vydání na dnešek.'); process.exit(0); }
+if (!dir) { if (DRY_RUN && IG_TOKEN) console.log('ZKOUŠKA tokenu, ucet', await igUser()); console.log('Nic k vydání teď.'); process.exit(0); }
 
 const p = `queue/${dir}`, cap = fs.readFileSync(`${p}/popisek.txt`, 'utf8').trim();
 const imgs = fs.readdirSync(p).filter(f => f.endsWith('.jpg')).sort();
@@ -54,9 +60,13 @@ if (cap.length > 2200) throw Error(`${dir}: popisek má ${cap.length} znaků, li
 const urls = imgs.map(f => `${RAW_BASE}/${p}/${encodeURIComponent(f)}`);
 if (DRY_RUN) { console.log('ZKOUŠKA', dir, 'ucet', await igUser(), urls, '\n' + cap); process.exit(0); }
 
+const me = { user_id: await igUser() };
+// Pojistka proti dvojimu vydani: stejny popisek uz na profilu je -> jen presunout do vydano.
+const recent = (await call(`${me.user_id}/media`, { fields: 'id,caption', limit: '10' })).data || [];
+const dup = recent.find(m => (m.caption || '').trim() === cap);
+if (dup) { fs.mkdirSync('vydano', { recursive: true }); fs.renameSync(p, `vydano/${dir}`); fs.writeFileSync(`vydano/${dir}/vydano.txt`, `${new Date().toISOString()} ${dup.id} (uz byl na profilu)`); console.log('UZ VYDÁNO DRIV', dir, dup.id); process.exit(0); }
 // Značka předem: kdyby běh spadl uprostřed, příspěvek se nevydá dvakrát.
 fs.writeFileSync(`${p}/vydavam.txt`, new Date().toISOString());
-const me = { user_id: await igUser() };
 let creation;
 if (urls.length === 1) creation = (await call(`${me.user_id}/media`, { image_url: urls[0], caption: cap }, 'POST')).id;
 else {
