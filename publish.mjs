@@ -40,7 +40,7 @@ const ready = async id => {
   throw Error(`kontejner ${id}: nestihl se připravit`);
 };
 
-// Datum a cas v Praze. Prispevek vyjde v den sveho data od casu v cas.txt (vychozi 19:00) do pulnoci.
+// Datum a cas v Praze. Prispevek vyjde v den sveho data od casu v cas.txt (vychozi 17:45) do pulnoci.
 // Pozdeji uz se nevyda sam: propadly prispevek musi Jiri preplanovat. FORCE=1 (push vydat-ted.txt) vydava hned.
 const praha = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
 const today = praha.slice(0, 10), now = praha.slice(11, 16);
@@ -48,7 +48,7 @@ console.log('Praha:', today, now);
 const dir = fs.existsSync('queue') ? fs.readdirSync('queue').sort().find(d => {
   const p = `queue/${d}`;
   if (!fs.existsSync(`${p}/schvaleno.txt`) || fs.existsSync(`${p}/vydavam.txt`) || d.slice(0, 10) !== today) return false;
-  const cas = fs.existsSync(`${p}/cas.txt`) ? fs.readFileSync(`${p}/cas.txt`, 'utf8').trim() : '19:00';
+  const cas = fs.existsSync(`${p}/cas.txt`) ? fs.readFileSync(`${p}/cas.txt`, 'utf8').trim() : '17:45';
   return process.env.FORCE || now >= cas;
 }) : null;
 if (!dir) { if (DRY_RUN && IG_TOKEN) console.log('ZKOUŠKA tokenu, ucet', await igUser()); console.log('Nic k vydání teď.'); process.exit(0); }

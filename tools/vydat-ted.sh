@@ -1,6 +1,6 @@
 #!/bin/bash
 # Spousti vydani dnesniho prispevku: zapise cas do vydat-ted.txt a pushne (GitHub Actions pak hned vyda).
-# Pousti ho Planovac uloh Windows v 19:00 a 19:30 (druhy beh vyda pripadny druhy prispevek dne).
+# Pousti ho Planovac uloh Windows (uz se nepouziva, vydava GitHub v 17:45) (druhy beh vyda pripadny druhy prispevek dne).
 cd "$HOME/Projects/zapi-publisher" || exit 1
 mkdir -p .cache; log=.cache/vydat.log
 git pull -q --rebase || { echo "$(date '+%F %T') pull selhal" >> $log; exit 1; }

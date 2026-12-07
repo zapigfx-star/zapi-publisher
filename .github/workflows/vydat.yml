@@ -1,10 +1,10 @@
 name: Vydat na Instagram
 on:
   schedule:
-    # Hlavni spoustec: beh odpoledne (GitHub planovac zpozduje, proto vic pokusu), ktery pocka do 19:00 prazskeho casu a vyda.
+    # Hlavni spoustec: beh odpoledne (GitHub planovac zpozduje, proto vic pokusu), ktery pocka do 17:45 prazskeho casu a vyda.
     # Zaloha: kazdych 20 minut vecer. Skript sam hlida prazske datum a cas, takze se nic nevyda mimo den prispevku.
     - cron: '7 12,13,14,15,16 * * *'
-    - cron: '*/20 17-22 * * *'
+    - cron: '*/20 16-21 * * *'
   push:
     paths: ['vydat-ted.txt'] # vydání hned: zapiš čas do vydat-ted.txt a pushni
   workflow_dispatch:
@@ -31,7 +31,7 @@ jobs:
           d=$(TZ=Europe/Prague date +%F)
           f=$(ls -d queue/${d}_* 2>/dev/null | head -1)
           [ -n "$f" ] || { echo "Dnes nic ve fronte."; exit 0; }
-          cas=$(cat "$f/cas.txt" 2>/dev/null || echo 19:00)
+          cas=$(cat "$f/cas.txt" 2>/dev/null || echo 17:45)
           t=$(( $(TZ=Europe/Prague date -d "$d $cas" +%s) - $(date +%s) ))
           if [ $t -gt 0 ] && [ $t -lt 19800 ]; then echo "Cekam $t s do $cas"; sleep $t; fi
       - name: Nejnovejsi stav fronty
