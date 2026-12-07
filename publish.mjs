@@ -58,7 +58,7 @@ const imgs = fs.readdirSync(p).filter(f => f.endsWith('.jpg')).sort();
 if (!imgs.length || imgs.length > 20) throw Error(`${dir}: ${imgs.length} obrázků, povoleno 1 až 20`);
 if (cap.length > 2200) throw Error(`${dir}: popisek má ${cap.length} znaků, limit je 2200`);
 const urls = imgs.map(f => `${RAW_BASE}/${p}/${encodeURIComponent(f)}`);
-if (DRY_RUN) { console.log('ZKOUŠKA', dir, 'ucet', await igUser(), urls, '\n' + cap); process.exit(0); }
+if (DRY_RUN) { console.log('ALT', fs.existsSync(`${p}/alt.txt`) ? fs.readFileSync(`${p}/alt.txt`, 'utf8') : '(zadny)'); console.log('ZKOUŠKA', dir, 'ucet', await igUser(), urls, '\n' + cap); process.exit(0); }
 
 const me = { user_id: await igUser() };
 // Pojistka proti dvojimu vydani: stejny popisek uz na profilu je -> jen presunout do vydano.
@@ -67,11 +67,21 @@ const dup = recent.find(m => (m.caption || '').trim() === cap);
 if (dup) { fs.mkdirSync('vydano', { recursive: true }); fs.renameSync(p, `vydano/${dir}`); fs.writeFileSync(`vydano/${dir}/vydano.txt`, `${new Date().toISOString()} ${dup.id} (uz byl na profilu)`); console.log('UZ VYDÁNO DRIV', dir, dup.id); process.exit(0); }
 // Značka předem: kdyby běh spadl uprostřed, příspěvek se nevydá dvakrát.
 fs.writeFileSync(`${p}/vydavam.txt`, new Date().toISOString());
+// Alt text (alt.txt, radek na obrazek) pomaha Instagramu zaradit obsah a dohledat ho ve vyhledavani.
+const alts = fs.existsSync(`${p}/alt.txt`) ? fs.readFileSync(`${p}/alt.txt`, 'utf8').split(/\r?\n/).map(s => s.trim()) : [];
+let altOk = true;
+const media = async (params, i) => {
+  if (altOk && alts[i]) {
+    try { return await call(`${me.user_id}/media`, { ...params, alt_text: alts[i] }, 'POST'); }
+    catch (e) { if (!/alt/i.test(e.message)) throw e; altOk = false; console.log('POZOR: Instagram alt text odmitl, vydavam bez nej:', e.message); }
+  }
+  return call(`${me.user_id}/media`, params, 'POST');
+};
 let creation;
-if (urls.length === 1) creation = (await call(`${me.user_id}/media`, { image_url: urls[0], caption: cap }, 'POST')).id;
+if (urls.length === 1) creation = (await media({ image_url: urls[0], caption: cap }, 0)).id;
 else {
   const kids = [];
-  for (const u of urls) { const { id } = await call(`${me.user_id}/media`, { image_url: u, is_carousel_item: 'true' }, 'POST'); await ready(id); kids.push(id); }
+  for (const [i, u] of urls.entries()) { const { id } = await media({ image_url: u, is_carousel_item: 'true' }, i); await ready(id); kids.push(id); }
   creation = (await call(`${me.user_id}/media`, { media_type: 'CAROUSEL', children: kids.join(','), caption: cap }, 'POST')).id;
 }
 await ready(creation);

@@ -5,6 +5,18 @@ import json,glob,os,re,sys,shutil,datetime
 db,plan,cache=sys.argv[1:4];dnes=datetime.date.today().isoformat();hotovo=set(os.listdir('vydano')) if os.path.isdir('vydano') else set()
 os.makedirs('queue',exist_ok=True);chci=set();chyby=[];chybi_bloby=set()
 mam={}
+def alt_texty(x,n):
+    # Alt text pro kazdy obrazek: z pole alt v planu, jinak z nazvu a prvni vety popisku (klicova slova pro vyhledavani v IG).
+    a=x.get('alt')
+    if isinstance(a,list) and len(a)==n and all(isinstance(v,str) and v.strip() for v in a): return [re.sub(r'\s+',' ',v).strip()[:1000] for v in a]
+    t=(x.get('title') or '').strip();cap=re.sub(r'^\s*COPY NA IG:\s*','',x.get('caption',''),flags=re.I).strip()
+    prvni=re.split(r'(?<=[.!?])\s',cap.split('\n')[0])[0].strip()
+    o=[]
+    for i in range(1,n+1):
+        z=f"{t}. Grafika od @zapidesign.cz, obrázek {i} z {n}." if n>1 else f"{t}. Grafika od @zapidesign.cz."
+        if i==1 and prvni: z+=' '+prvni
+        o.append(re.sub(r'\s+',' ',z)[:1000])
+    return o
 for n in os.listdir('queue'):
     s=os.path.join('queue',n,'schvaleno.txt')
     if os.path.exists(s) and not os.path.exists(os.path.join('queue',n,'vydavam.txt')):
@@ -16,6 +28,9 @@ for f in glob.glob(os.path.join(db,'*.json')):
     if n in hotovo or any(h.endswith('_'+doc) for h in hotovo): continue
     if doc in mam and mam[doc][1]==d.get('version'):
         if mam[doc][0]!=n: os.rename(os.path.join('queue',mam[doc][0]),os.path.join('queue',n))
+        if not os.path.exists(os.path.join('queue',n,'alt.txt')):
+            k=len([f for f in os.listdir(os.path.join('queue',n)) if f.endswith('.jpg')])
+            open(os.path.join('queue',n,'alt.txt'),'w',encoding='utf8').write('\n'.join(alt_texty(x,k)))
         chci.add(n);continue
     src=[]
     for im in x.get('images',[]):
@@ -32,6 +47,7 @@ for f in glob.glob(os.path.join(db,'*.json')):
     os.makedirs(t)
     for i,p in enumerate(src,1): shutil.copy(p,os.path.join(t,'%02d.jpg'%i))
     open(os.path.join(t,'popisek.txt'),'w',encoding='utf8').write(re.sub(r'^\s*COPY NA IG:\s*','',x.get('caption',''),flags=re.I).strip())
+    open(os.path.join(t,'alt.txt'),'w',encoding='utf8').write('\n'.join(alt_texty(x,len(src))))
     open(os.path.join(t,'schvaleno.txt'),'w',encoding='utf8').write(f"{x.get('title','')}\nschvaleno v planu, verze {d.get('version')}\n")
 for n in os.listdir('queue'):
     if n not in chci and not os.path.exists(os.path.join('queue',n,'vydavam.txt')): shutil.rmtree(os.path.join('queue',n))
