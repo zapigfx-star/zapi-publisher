@@ -42,6 +42,15 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           DRY_RUN: ${{ inputs.zkouska && '1' || '' }}
           FORCE: ${{ github.event_name == 'push' && '1' || '' }}
+      - name: Trial reel z novinky (den po karuselu)
+        if: ${{ !cancelled() }}
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          node reel.mjs
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          DRY_RUN: ${{ inputs.zkouska && '1' || '' }}
       - if: always()
         run: |
           git config user.name "zapi-publisher"
