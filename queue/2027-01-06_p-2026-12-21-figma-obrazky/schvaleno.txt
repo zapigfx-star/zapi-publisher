@@ -1,2 +1,2 @@
 Figma vygeneruje víc obrázků najednou
-schvaleno v planu, verze None
+schvaleno v planu, verze 4
